@@ -1,0 +1,23 @@
+run_type sp
+terms elec pol disp xr
+elec_damp screen
+disp_damp tt
+pol_damp tt
+enable_pairwise true
+enable_cutoff true
+enable_pbc true
+symmetry true
+ligand 0
+periodic_box 39.132 28.488 11.442 90.0 90.0 90.0
+swf_cutoff 5 
+print 2
+
+ fragment cytosine
+-0.213922      1.482326     -2.564534
+0.289577      0.270636     -2.132026
+1.479190      0.177575     -1.493562
+
+ fragment cytosine
+0.213922     -3.265674      0.657534
+-0.289577     -4.477364      0.225026
+-1.479190     -4.570425     -0.413438

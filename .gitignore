@@ -1,0 +1,14 @@
+__pycache__/
+.ipynb_checkpoints/
+
+*.pkl
+*.out
+*.out.*
+*.err
+*.err.*
+*.clean
+*.traj
+*.dat
+psi.*
+timer.dat
+super.out
