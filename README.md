@@ -8,14 +8,16 @@ rigid-fragment crystal structures.
 
 - Python 3.12 (the Conda environment in [`make_conda_env.md`](make_conda_env.md)
   uses this version)
-- NumPy, SciPy, `pylibefp`/libefp, `submitit`, and `tqdm`
-- Psi4 for SAPT calculations; GAMESS for generating EFP potentials
+- NumPy, SciPy, `submitit`, and `tqdm`
+- PyLibEFP/libefp and Psi4, which must be installed separately (Psi4 is used
+  for SAPT calculations)
+- GAMESS for generating EFP potentials
 
-`pylibefp`/libefp and the molecular input data are external to this repository
-and must be installed or prepared separately. The scripts expect crystal data
-under a sibling `x23/` directory, for example `../x23/benzene/`.
+The molecular input data are also external to this repository. The scripts
+expect crystal data under a sibling `x23/` directory, for example
+`../x23/benzene/`.
 
-## Quick start
+## Workflow
 
 From the repository directory, prepare a lattice from a CIF file:
 
@@ -23,27 +25,41 @@ From the repository directory, prepare a lattice from a CIF file:
 python lattefp.py mklattice /path/to/structure.cif auto 8.0
 ```
 
-This creates lattice files under `../x23/<structure>/`. To evaluate a system
-whose input files and EFP potential are already prepared there:
+In `auto` mode, the last argument is the dimer cutoff in angstroms. A dimer
+qualifies when the closest distance between any atom in one molecule and any
+atom in the other is at or below this value. LattEFP chooses a supercell large
+enough to include those dimers without damping them at the EFP switching
+cutoff. If omitted, the cutoff defaults to `8.0` angstroms. You can instead
+provide explicit replication dimensions, such as `2X2X2`, in place of `auto`.
 
-```bash
-python lattefp.py latticefp <system>
-```
-
-To prepare a new EFP potential, create the GAMESS input files, run the
-generated MAKEFP jobs, then combine their output:
+This creates lattice files under `../x23/<structure>/`. To generate a new EFP
+potential, create the GAMESS input files, run the generated MAKEFP jobs, then
+combine their output:
 
 ```bash
 python lattefp.py makefp /path/to/structure.cif <basis>
 python lattefp.py hybrid <system>
 ```
 
-For rigid-fragment optimization, use either:
+Optimize the rigid-fragment geometry before the energy-prediction step:
 
 ```bash
 python opt_lattefp.py <system> [config.ini]
+# Or use the symmetry-constrained optimizer:
 python opt_lattefp_sym.py <system> [config.ini]
 ```
+
+The optimizer reports the final EFP energy and writes optimized XYZ files.
+For a separate lattice energy evaluation, run:
+
+```bash
+python lattefp.py latticefp <system>
+```
+
+`latticefp` evaluates the system state saved during lattice preparation. The
+optimization scripts write separate optimized XYZ files and do not update that
+saved state, so update the geometry/state used by `latticefp` if you want to
+evaluate the optimized structure.
 
 See each script's usage and the example settings in [`config.ini`](config.ini)
 for additional options. The `run_*.sh` scripts are examples configured for a
